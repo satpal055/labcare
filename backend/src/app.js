@@ -11,6 +11,7 @@ const categoryRoutes = require('./routes/categoryRoutes')
 const bookingRoutes = require('./routes/bookingRoutes')
 const reportRoutes = require('./routes/reportRoutes')
 const dashboardRoutes = require('./routes/dashboardRoutes')
+const demoRoutes = require('./routes/demoRoutes')
 
 const app = express()
 
@@ -35,5 +36,6 @@ app.use('/api/categories', categoryRoutes)
 app.use('/api/bookings', bookingRoutes)
 app.use('/api/reports', reportRoutes)
 app.use('/api/dashboard', dashboardRoutes)
+app.use('/api/demo', demoRoutes)
 
 module.exports = app
