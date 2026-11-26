@@ -19,7 +19,15 @@ const protect = (req, res, next) => {
     )
 
     req.user = decoded
-
+if (
+  req.user.role === 'demo' &&
+  !['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+) {
+  return res.status(403).json({
+    success: false,
+    message: 'Demo access is read-only',
+  })
+}
     next()
   } catch (error) {
     return res.status(401).json({
