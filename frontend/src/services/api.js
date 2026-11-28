@@ -6,7 +6,13 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 })
-
+// Used only to start a demo session
+export const demoApi = axios.create({
+  baseURL: 'https://labcare-demo-backend-qzwh.onrender.com/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+})
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('labcare_token')
