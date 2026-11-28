@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import api from '../../services/api'
@@ -16,6 +17,19 @@ function Reports() {
   const [createLoading, setCreateLoading] = useState(false)
   const [createError, setCreateError] = useState('')
   const [selectedBooking, setSelectedBooking] = useState('')
+
+  // Check if current user is in demo mode
+  const storedUser = localStorage.getItem('labcare_user')
+
+  let currentUser = null
+
+  try {
+    currentUser = storedUser ? JSON.parse(storedUser) : null
+  } catch {
+    currentUser = null
+  }
+
+  const isDemoUser = currentUser?.role === 'demo'
 
   const fetchReports = async () => {
     try {
@@ -164,14 +178,16 @@ function Reports() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenCreateModal}
-          className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
-        >
-          <span className="mr-2 text-lg">+</span>
-          Create Report
-        </button>
+        {!isDemoUser && (
+          <button
+            type="button"
+            onClick={handleOpenCreateModal}
+            className="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+          >
+            <span className="mr-2 text-lg">+</span>
+            Create Report
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -332,7 +348,7 @@ function Reports() {
       </div>
 
       {/* Create Report Modal */}
-      {showCreateModal && (
+      {!isDemoUser && showCreateModal && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
           onClick={() => {
