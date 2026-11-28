@@ -7,9 +7,10 @@ import { useSelector } from 'react-redux'
 function ReportDetails() {
   const { id } = useParams()
 
-
   const user = useSelector((state) => state.auth.user)
   const isAdmin = user?.role === 'admin'
+  const isDemo = user?.role === 'demo'
+
   const [verifying, setVerifying] = useState(false)
   const [report, setReport] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -61,6 +62,9 @@ function ReportDetails() {
   }
 
   const saveResults = async () => {
+    // Demo users cannot save report results
+    if (isDemo) return
+
     try {
       setSaving(true)
       setError('')
@@ -103,6 +107,9 @@ function ReportDetails() {
   }
 
   const verifyReport = async () => {
+    // Demo users cannot verify reports
+    if (isDemo) return
+
     const confirmed = window.confirm(
       'Are you sure you want to verify this report? After verification, results cannot be edited.'
     )
@@ -183,7 +190,8 @@ function ReportDetails() {
   if (!report) return null
 
   const isVerified = report.status === 'verified'
-  const displayedTests = isVerified ? report.tests : formTests
+  const canEditReport = !isVerified && !isDemo
+  const displayedTests = canEditReport ? formTests : report.tests
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
@@ -355,8 +363,8 @@ function ReportDetails() {
           </div>
         </div>
 
-        {/* Editable form: only for unverified reports */}
-        {!isVerified && (
+        {/* Editable form: only for non-demo users with unverified reports */}
+        {canEditReport && (
           <div className="no-print overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-200 px-6 py-5">
               <h2 className="text-lg font-semibold text-slate-900">
@@ -431,7 +439,7 @@ function ReportDetails() {
                   {saving ? 'Saving...' : 'Save Results'}
                 </button>
 
-                {isAdmin && report.status === 'completed' &&  (
+                {isAdmin && report.status === 'completed' && (
                   <button
                     type="button"
                     onClick={verifyReport}
@@ -446,8 +454,8 @@ function ReportDetails() {
           </div>
         )}
 
-        {/* Results table: visible on screen for verified reports, and when printing */}
-        <div className={isVerified ? 'overflow-hidden rounded-2xl border border-slate-200 bg-white' : 'print-only-results'}>
+        {/* Results table: visible on screen for verified reports and demo users */}
+        <div className={isVerified || isDemo ? 'overflow-hidden rounded-2xl border border-slate-200 bg-white' : 'print-only-results'}>
           <h2 className="border-b border-slate-200 px-5 py-4 text-lg font-bold text-slate-900">
             Laboratory Test Results
           </h2>
