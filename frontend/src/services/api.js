@@ -8,7 +8,7 @@ const api = axios.create({
 })
 // Used only to start a demo session
 export const demoApi = axios.create({
-  baseURL: 'https://labcare-demo-backend-qzwh.onrender.com/api',
+  baseURL: 'https://labcare-demo-backend.onrender.com/api',
   headers: {
     'Content-Type': 'application/json',
   },
