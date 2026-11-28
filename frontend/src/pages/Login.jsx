@@ -1,7 +1,8 @@
+
 import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
-import api from '../services/api'
+import api, { demoApi } from '../services/api'
 import { loginSuccess } from '../features/auth/authSlice'
 
 function Login() {
@@ -14,6 +15,7 @@ function Login() {
   })
 
   const [loading, setLoading] = useState(false)
+  const [demoLoading, setDemoLoading] = useState(false)
   const [error, setError] = useState('')
 
   const handleChange = (event) => {
@@ -47,6 +49,31 @@ function Login() {
       )
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleExploreDemo = async () => {
+    setError('')
+    setDemoLoading(true)
+
+    try {
+      const response = await demoApi.post('/demo/start')
+
+      dispatch(
+        loginSuccess({
+          user: response.data.user,
+          token: response.data.token,
+        })
+      )
+
+      navigate('/dashboard')
+    } catch (error) {
+      setError(
+        error.response?.data?.message ||
+          'Unable to start demo. Please try again.'
+      )
+    } finally {
+      setDemoLoading(false)
     }
   }
 
@@ -108,12 +135,31 @@ function Login() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || demoLoading}
             className="w-full rounded-xl bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
+
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200" />
+          <span className="text-xs text-slate-400">OR</span>
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExploreDemo}
+          disabled={loading || demoLoading}
+          className="w-full rounded-xl border border-blue-600 px-4 py-3 font-semibold text-blue-600 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {demoLoading ? 'Starting Demo...' : 'Explore Demo'}
+        </button>
+
+        <p className="mt-3 text-center text-xs text-slate-500">
+          Explore the system with sample data. Demo access is read-only.
+        </p>
       </div>
     </div>
   )
